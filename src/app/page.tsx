@@ -128,7 +128,7 @@ const BLOGS = [
 const HOME_FAQS = [
   {
     question: "What does a digital marketing agency in Pune do?",
-    answer: "A digital marketing agency plans and runs the online work that brings you customers: SEO, social media, paid ads, content, and website design.",
+    answer: "A digital marketing agency in Pune plans and runs the online work that brings you customers: SEO, social media, paid ads, content, and website design.",
   },
   {
     question: "How much does digital marketing cost in Pune?",
