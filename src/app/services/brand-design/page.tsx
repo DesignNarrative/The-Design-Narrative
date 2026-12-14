@@ -79,7 +79,7 @@ const CASE_STUDIES = [
     title: 'DDS Dental Clinic',
     category: 'Healthcare Rebranding',
     summary: 'Warm, reassuring visual identity and calming clinic environmental design that doubled patient bookings.',
-    link: '/work/dds-logistics',
+    link: '/work/dds-dental-clinic',
     image: '/assets/projects/dds/Signage.png',
   },
 ];

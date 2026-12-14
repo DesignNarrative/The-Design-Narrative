@@ -60,7 +60,7 @@ const WEBSITES_BUILT = [
     title: 'DDS Pune',
     category: 'Healthcare & Clinical UX',
     summary: 'Designed a professional, user-friendly dental website that showcases specialised treatments, advanced technology, and builds patient trust.',
-    link: '/work/dds-logistics',
+    link: '/work/dds-dental-clinic',
     image: '/assets/projects/dds/Website.jpg',
   },
   {

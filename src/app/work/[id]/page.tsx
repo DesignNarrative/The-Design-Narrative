@@ -30,7 +30,8 @@ export default function CaseStudyPage({ params }: { params: Promise<{ id: string
     (id === 'dangayach' ? PROJECTS.find((p) => p.id === 'dangayach-group') : undefined) ||
     (id === 'citara' || id === 'citara-cinema' ? PROJECTS.find((p) => p.id === 'citara-cinema-showbiz') : undefined) ||
     (id === 'abhinav' ? PROJECTS.find((p) => p.id === 'abhinav-group') : undefined) ||
-    (id === 'ace-hospitals' || id === 'ace-hospital' ? PROJECTS.find((p) => p.id === 'skj-jewellers') : undefined) ||
+    (id === 'ace-hospital' ? PROJECTS.find((p) => p.id === 'ace-hospitals') : undefined) ||
+    (id === 'dds' ? PROJECTS.find((p) => p.id === 'dds-dental-clinic') : undefined) ||
     (id === 'odaisy' ? PROJECTS.find((p) => p.id === 'odaisy-preschool') : undefined) ||
     (id === 'pinkwest' ? PROJECTS.find((p) => p.id === 'pink-west') : undefined) ||
     (id === 'amtoam' ? PROJECTS.find((p) => p.id === 'am-to-am') : undefined) ||
@@ -57,8 +58,8 @@ export default function CaseStudyPage({ params }: { params: Promise<{ id: string
     return <ChavBhariCaseStudy nextProjects={nextProjects} />;
   }
 
-  // Dedicated bespoke layout for DDS
-  if (id === 'dds-logistics') {
+  // Dedicated bespoke layout for DDS Dental Clinic
+  if (id === 'dds-dental-clinic' || id === 'dds') {
     return <DDSCaseStudy nextProjects={nextProjects} />;
   }
 
@@ -93,7 +94,7 @@ export default function CaseStudyPage({ params }: { params: Promise<{ id: string
   }
 
   // Dedicated bespoke layout for Ace Hospitals
-  if (id === 'skj-jewellers' || id === 'ace-hospitals' || id === 'ace-hospital') {
+  if (id === 'ace-hospitals' || id === 'ace-hospital') {
     return <AceHospitalCaseStudy nextProjects={nextProjects} />;
   }
 

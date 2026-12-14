@@ -17,11 +17,13 @@ export async function generateMetadata({
     };
   }
 
+  const displayName = project.id === 'dds-dental-clinic' ? 'DDS Dental Clinic' : project.title;
+
   return buildPageMetadata({
     key: `work-${project.id}`,
-    label: `Case Study: ${project.title}`,
+    label: `Case Study: ${displayName}`,
     path: `/work/${project.id}`,
-    title: `${project.title} — ${project.category} Case Study | The Design Narrative`,
+    title: `${displayName} — ${project.category} Case Study | The Design Narrative`,
     description: project.brief,
   });
 }

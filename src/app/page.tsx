@@ -29,7 +29,6 @@ const CLIENTS = [
   { name: 'Chav Bhari', logo: '/assets/logos/Chav bhari logo.jpg' },
   { name: 'Dream Space Architects', logo: '/assets/logos/DSA logo.png' },
   { name: 'Saafa Banquets', logo: '/assets/logos/Saafa Banquets logo.jpg' },
-  { name: 'SKJ Jewellers', logo: '/assets/logos/SKJ elite logo.jpg' },
   { name: 'REL', logo: '/assets/logos/REL logo.png' },
 ];
 

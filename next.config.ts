@@ -95,6 +95,27 @@ const nextConfig: NextConfig = {
         destination: `${PRIMARY_ORIGIN}/:path*`,
         statusCode: 301,
       },
+      // Permanent 301 portfolio slug corrections (preserve SEO equity & eliminate incorrect slugs)
+      {
+        source: '/work/skj-jewellers',
+        destination: '/work/ace-hospitals',
+        statusCode: 301,
+      },
+      {
+        source: '/work/ace-hospital',
+        destination: '/work/ace-hospitals',
+        statusCode: 301,
+      },
+      {
+        source: '/work/dds-logistics',
+        destination: '/work/dds-dental-clinic',
+        statusCode: 301,
+      },
+      {
+        source: '/work/dds',
+        destination: '/work/dds-dental-clinic',
+        statusCode: 301,
+      },
     ];
   },
   async headers() {

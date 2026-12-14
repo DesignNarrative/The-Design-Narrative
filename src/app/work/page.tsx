@@ -11,10 +11,10 @@ type FilterType = typeof FILTERS[number];
 
 const FILTER_PROJECT_MAP: Record<Exclude<FilterType, 'All'>, string[]> = {
   'Branding': [
-    'dds-logistics',
+    'dds-dental-clinic',
     'am-to-am',
     'chav-bhari',
-    'skj-jewellers',
+    'ace-hospitals',
     'odaisy-preschool',
     'northpoint-school',
     'citara-cinema-showbiz',
@@ -22,7 +22,7 @@ const FILTER_PROJECT_MAP: Record<Exclude<FilterType, 'All'>, string[]> = {
   ],
   'Web Design': [
     'abhinav-group',
-    'dds-logistics',
+    'dds-dental-clinic',
     'dream-space-architects',
     'yarnen-fashion',
     'iceboat',
