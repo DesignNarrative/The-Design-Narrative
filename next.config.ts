@@ -116,6 +116,37 @@ const nextConfig: NextConfig = {
         destination: '/work/dds-dental-clinic',
         statusCode: 301,
       },
+      // Permanent 301 redirects for legacy website URLs (eliminate 404s & consolidate SEO equity)
+      {
+        source: '/about-us',
+        destination: '/about',
+        statusCode: 301,
+      },
+      {
+        source: '/our-work',
+        destination: '/work',
+        statusCode: 301,
+      },
+      {
+        source: '/our-work/othentiq',
+        destination: '/work',
+        statusCode: 301,
+      },
+      {
+        source: '/our-work/the-fish-thali',
+        destination: '/work',
+        statusCode: 301,
+      },
+      {
+        source: '/our-work/:slug+',
+        destination: '/work',
+        statusCode: 301,
+      },
+      {
+        source: '/branding-strategies-for-ai-first-businesses-building-trust-in-the-age-of-artificial-intelligence',
+        destination: '/blogs',
+        statusCode: 301,
+      },
     ];
   },
   async headers() {
