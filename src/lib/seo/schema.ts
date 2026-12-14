@@ -1,5 +1,9 @@
 import type { OfficeNap, PageSchema, SeoSettings } from './types';
 
+function safeJsonLdStringify(obj: unknown): string {
+  return JSON.stringify(obj, null, 2).replace(/</g, '\\u003c');
+}
+
 export function buildPageSchemaJson(
   schema: PageSchema | undefined,
   settings: SeoSettings,
@@ -8,11 +12,18 @@ export function buildPageSchemaJson(
   pageDescription: string
 ): string | null {
   if (!schema) return null;
-  const domain = settings.domain.replace(/\/+$/, '') || process.env.NEXT_PUBLIC_SITE_URL || 'https://thedesignnarrative.in';
+  const domain = 'https://thedesignnarrative.in';
   const fullUrl = pageUrl.startsWith('http') ? pageUrl : `${domain}${pageUrl.startsWith('/') ? '' : '/'}${pageUrl}`;
 
   if (schema.type === 'Custom') {
-    return schema.customJsonLd?.trim() || null;
+    const raw = schema.customJsonLd?.trim();
+    if (!raw) return null;
+    try {
+      const parsed = JSON.parse(raw);
+      return safeJsonLdStringify(parsed);
+    } catch {
+      return null;
+    }
   }
 
   if (schema.type === 'Organization') {
@@ -28,7 +39,7 @@ export function buildPageSchemaJson(
         'https://linkedin.com/company/thedesignnarrative',
       ],
     };
-    return JSON.stringify(org, null, 2);
+    return safeJsonLdStringify(org);
   }
 
   if (schema.type === 'LocalBusiness') {
@@ -63,7 +74,7 @@ export function buildPageSchemaJson(
         },
       ],
     };
-    return JSON.stringify(loc, null, 2);
+    return safeJsonLdStringify(loc);
   }
 
   if (schema.type === 'Service') {
@@ -87,7 +98,7 @@ export function buildPageSchemaJson(
         name: 'Design & Marketing Deliverables',
       },
     };
-    return JSON.stringify(srv, null, 2);
+    return safeJsonLdStringify(srv);
   }
 
   if (schema.type === 'FAQPage' && schema.faqs && schema.faqs.length > 0) {
@@ -103,7 +114,7 @@ export function buildPageSchemaJson(
         },
       })),
     };
-    return JSON.stringify(faq, null, 2);
+    return safeJsonLdStringify(faq);
   }
 
   if (schema.type === 'BreadcrumbList' && schema.breadcrumbs && schema.breadcrumbs.length > 0) {
@@ -117,7 +128,7 @@ export function buildPageSchemaJson(
         item: b.url.startsWith('http') ? b.url : `${domain}${b.url.startsWith('/') ? '' : '/'}${b.url}`,
       })),
     };
-    return JSON.stringify(bc, null, 2);
+    return safeJsonLdStringify(bc);
   }
 
   if (schema.type === 'Article') {
@@ -144,7 +155,7 @@ export function buildPageSchemaJson(
         '@id': fullUrl,
       },
     };
-    return JSON.stringify(art, null, 2);
+    return safeJsonLdStringify(art);
   }
 
   // Default: WebPage
@@ -160,5 +171,5 @@ export function buildPageSchemaJson(
       url: domain,
     },
   };
-  return JSON.stringify(wp, null, 2);
+  return safeJsonLdStringify(wp);
 }

@@ -76,15 +76,17 @@ function AuthScreen({ session, onDone }: { session: Session; onDone: () => void 
 
         {setup && !session.canSetup ? (
           <div className="rounded-xl bg-amber-50 border border-amber-200 p-4 text-sm text-amber-800 leading-relaxed">
-            <strong>Admin password not set.</strong> For security, first-time setup only works on your own computer
-            (localhost). On a live server, set the <code className="font-mono bg-amber-100 px-1 rounded">SEO_ADMIN_PASSWORD</code>{' '}
-            environment variable and redeploy.
+            <strong>Admin authentication not configured.</strong> For security, file-based setup is disabled in
+            production. Configure both{' '}
+            <code className="font-mono bg-amber-100 px-1 rounded">SEO_ADMIN_PASSWORD</code> (12+ chars) and{' '}
+            <code className="font-mono bg-amber-100 px-1 rounded">SEO_SESSION_SECRET</code> (32+ chars) in your Vercel
+            Environment Variables and redeploy.
           </div>
         ) : (
           <>
             {setup && (
               <p className="text-sm text-slate-600 leading-relaxed">
-                Create the shared admin password for your SEO team. Use at least 10 characters with letters and numbers.
+                Create the local development admin password. Use at least 12 characters with letters and numbers.
               </p>
             )}
             <div className="space-y-3">

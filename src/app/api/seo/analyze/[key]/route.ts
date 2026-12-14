@@ -4,7 +4,7 @@ import { readDb, saveAnalysis } from '@/lib/seo/store';
 import { analyze, counts } from '@/lib/seo/analysis';
 import { buildOthers, effectiveSnippet } from '@/lib/seo/snippet';
 import { defaultPageSeo, type AnalysisSummary } from '@/lib/seo/types';
-import { fail, guard, json } from '@/lib/seo/api';
+import { fail, guard, json, PRIMARY_INTERNAL_ORIGIN, safeServerError } from '@/lib/seo/api';
 
 type Ctx = { params: Promise<{ key: string }> };
 
@@ -18,9 +18,9 @@ export async function POST(req: Request, { params }: Ctx) {
 
   let content;
   try {
-    content = await fetchPageContent(new URL(req.url).origin, entry.path);
-  } catch (e) {
-    return fail(`Could not read the page: ${e instanceof Error ? e.message : 'unknown error'}`, 502);
+    content = await fetchPageContent(PRIMARY_INTERNAL_ORIGIN(req), entry.path);
+  } catch {
+    return fail('Could not read the target page for analysis.', 502);
   }
 
   const db = await readDb();
@@ -55,6 +55,10 @@ export async function POST(req: Request, { params }: Ctx) {
       h1Count: content.h1s.length,
     },
   };
-  await saveAnalysis(key, summary);
+  try {
+    await saveAnalysis(key, summary);
+  } catch (e) {
+    return safeServerError(e, 'Could not persist analysis summary.');
+  }
   return json({ ok: true, analysis: summary });
 }

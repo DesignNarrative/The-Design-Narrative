@@ -1,17 +1,29 @@
-import { readDb } from '@/lib/seo/store';
+import { PRIMARY_DOMAIN } from '@/lib/seo/metadata';
+import { clientIp, consumeRateLimit } from '@/lib/seo/auth';
 import { fail, guard, json } from '@/lib/seo/api';
+
+const SAFE_PATH_RE = /^\/[a-zA-Z0-9\-_/]*$/;
 
 export async function GET(req: Request) {
   const blocked = await guard(req);
   if (blocked) return blocked;
 
-  const { searchParams } = new URL(req.url);
-  const path = searchParams.get('path') || '/';
-  const strategy = searchParams.get('strategy') === 'desktop' ? 'desktop' : 'mobile';
+  const ip = clientIp(req);
+  const rl = consumeRateLimit(ip, 'pagespeed', 10, 10 * 60 * 1000);
+  if (!rl.ok) {
+    return fail('PageSpeed rate limit reached. Please try again in a few minutes.', 429, {
+      'Retry-After': String(rl.retryAfterSec),
+    });
+  }
 
-  const db = await readDb();
-  const domain = (db.settings.domain || process.env.NEXT_PUBLIC_SITE_URL || 'https://thedesignnarrative.in').replace(/\/+$/, '');
-  const targetUrl = `${domain}${path.startsWith('/') ? '' : '/'}${path}`;
+  const { searchParams } = new URL(req.url);
+  const rawPath = (searchParams.get('path') || '/').trim();
+  if (!SAFE_PATH_RE.test(rawPath) || rawPath.includes('//') || rawPath.includes('..') || rawPath.length > 200) {
+    return fail('Invalid page path.', 400);
+  }
+
+  const strategy = searchParams.get('strategy') === 'desktop' ? 'desktop' : 'mobile';
+  const targetUrl = `${PRIMARY_DOMAIN}${rawPath}`;
 
   try {
     const apiUrl = `https://www.googleapis.com/pagespeedonline/v5/runPagespeed?url=${encodeURIComponent(
@@ -24,7 +36,7 @@ export async function GET(req: Request) {
     });
 
     if (!res.ok) {
-      return fail(`Google PageSpeed API returned HTTP ${res.status}. Note: requires live accessible domain.`);
+      return fail(`Google PageSpeed API returned HTTP ${res.status}.`, 502);
     }
 
     const data = await res.json();
@@ -46,7 +58,7 @@ export async function GET(req: Request) {
     };
 
     return json({ ok: true, targetUrl, strategy, scores, metrics });
-  } catch (e) {
-    return fail(`PageSpeed audit failed: ${e instanceof Error ? e.message : 'network timeout'}`);
+  } catch {
+    return fail('PageSpeed audit timed out or could not reach Google PageSpeed API.', 504);
   }
 }

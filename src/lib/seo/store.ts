@@ -258,6 +258,26 @@ export function sanitizeBlogPost(input: unknown): BlogPost {
   };
 }
 
+const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
+export function sanitizeImageAlts(input: unknown): Record<string, ImageAltRecord> {
+  const out: Record<string, ImageAltRecord> = {};
+  if (!input || typeof input !== 'object' || Array.isArray(input)) return out;
+  for (const [key, rawVal] of Object.entries(input as Record<string, unknown>).slice(0, 1000)) {
+    if (!key || key.length > 500 || FORBIDDEN_KEYS.has(key)) continue;
+    const src = cleanUrl(key);
+    if (!src) continue;
+    const item = (rawVal && typeof rawVal === 'object' ? rawVal : {}) as Record<string, unknown>;
+    out[src] = {
+      src,
+      alt: str(item.alt, 300).trim(),
+      title: str(item.title, 200).trim(),
+      updatedAt: str(item.updatedAt, 50) || new Date().toISOString(),
+    };
+  }
+  return out;
+}
+
 /* ---------- Public API ---------- */
 
 export async function readDb(): Promise<SeoDb> {
@@ -269,7 +289,7 @@ export async function readDb(): Promise<SeoDb> {
     settings: sanitizeSettings(db.settings),
     redirects: Array.isArray(db.redirects) ? db.redirects.map(sanitizeRedirect) : [],
     notFoundLogs: Array.isArray(db.notFoundLogs) ? db.notFoundLogs : [],
-    imageAlts: typeof db.imageAlts === 'object' && db.imageAlts ? db.imageAlts : {},
+    imageAlts: sanitizeImageAlts(db.imageAlts),
     blogs: Array.isArray(db.blogs) ? db.blogs.map(sanitizeBlogPost) : [],
   };
 }
@@ -367,7 +387,7 @@ export function importDb(raw: unknown): Promise<SeoDb> {
   }
   const settings = sanitizeSettings(r.settings);
   const redirects = Array.isArray(r.redirects) ? r.redirects.map(sanitizeRedirect) : [];
-  const imageAlts = typeof r.imageAlts === 'object' && r.imageAlts ? (r.imageAlts as Record<string, ImageAltRecord>) : {};
+  const imageAlts = sanitizeImageAlts(r.imageAlts);
   const blogs = Array.isArray(r.blogs) ? r.blogs.map(sanitizeBlogPost) : [];
   return mutateDb('Imported database', (db) => ({
     ...db,

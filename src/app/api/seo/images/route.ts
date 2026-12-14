@@ -1,19 +1,35 @@
 import { getPageRegistry } from '@/lib/seo/pages';
 import { fetchPageContent } from '@/lib/seo/extract';
 import { mutateDb, readDb } from '@/lib/seo/store';
-import { fail, guard, json, readBody } from '@/lib/seo/api';
+import { clientIp, consumeRateLimit } from '@/lib/seo/auth';
+import { fail, guard, json, PRIMARY_INTERNAL_ORIGIN, readBody, safeServerError } from '@/lib/seo/api';
+
+const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
+function isValidImageSrc(v: string): boolean {
+  if (!v || v.length > 500 || FORBIDDEN_KEYS.has(v)) return false;
+  if (v.startsWith('/') && !v.startsWith('//')) return true;
+  return /^https?:\/\//i.test(v);
+}
 
 export async function GET(req: Request) {
   const blocked = await guard(req);
   if (blocked) return blocked;
 
+  const ip = clientIp(req);
+  const rl = consumeRateLimit(ip, 'images-scan', 10, 5 * 60 * 1000);
+  if (!rl.ok) {
+    return fail('Image scan rate limit reached. Please wait a moment.', 429, {
+      'Retry-After': String(rl.retryAfterSec),
+    });
+  }
+
   const db = await readDb();
-  const origin = new URL(req.url).origin;
+  const origin = PRIMARY_INTERNAL_ORIGIN(req);
   const registry = getPageRegistry();
 
   const imageMap = new Map<string, { src: string; pages: string[]; defaultAlt: string | null }>();
 
-  // Fetch images across pages
   for (const page of registry) {
     try {
       const content = await fetchPageContent(origin, page.path);
@@ -52,17 +68,25 @@ export async function POST(req: Request) {
   const blocked = await guard(req);
   if (blocked) return blocked;
 
-  const body = await readBody<{ src?: string; alt?: string; title?: string }>(req);
-  if (!body || !body.src) return fail('Missing image source.');
+  const body = await readBody<{ src?: string; alt?: string; title?: string }>(req, 16_384);
+  const src = typeof body?.src === 'string' ? body.src.trim() : '';
+  if (!isValidImageSrc(src)) return fail('Invalid image source.');
 
-  const db = await mutateDb(`Updated Alt text for ${body.src}`, (d) => {
-    d.imageAlts[body.src!] = {
-      src: body.src!,
-      alt: (body.alt || '').trim(),
-      title: (body.title || '').trim(),
-      updatedAt: new Date().toISOString(),
-    };
-  });
+  const alt = typeof body?.alt === 'string' ? body.alt.trim().slice(0, 300) : '';
+  const title = typeof body?.title === 'string' ? body.title.trim().slice(0, 200) : '';
 
-  return json({ ok: true, imageAlt: db.imageAlts[body.src] });
+  try {
+    const db = await mutateDb(`Updated Alt text for ${src}`, (d) => {
+      d.imageAlts[src] = {
+        src,
+        alt,
+        title,
+        updatedAt: new Date().toISOString(),
+      };
+    });
+
+    return json({ ok: true, imageAlt: db.imageAlts[src] });
+  } catch (e) {
+    return safeServerError(e, 'Could not update image metadata.');
+  }
 }

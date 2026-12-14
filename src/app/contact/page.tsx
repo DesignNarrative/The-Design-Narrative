@@ -95,21 +95,27 @@ export default function ContactPage() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!formData.name || !formData.email || !formData.message) {
+    const name = formData.name.trim().slice(0, 100);
+    const email = formData.email.trim().slice(0, 150);
+    const phone = formData.phone.trim().slice(0, 30);
+    const service = SERVICE_OPTIONS.includes(formData.service) ? formData.service : SERVICE_OPTIONS[0];
+    const message = formData.message.trim().slice(0, 1500);
+
+    if (!name || !email || !message) {
       alert('Please fill out all required fields before submitting.');
       return;
     }
 
     const waText = `Hey TDN! 🚀
 I'm reaching out from your website contact page:
-• Name: ${formData.name}
-• Email: ${formData.email}
-• Mobile: ${formData.phone || 'Not provided'}
-• Interested In: ${formData.service}
-• Message: ${formData.message}`;
+• Name: ${name}
+• Email: ${email}
+• Mobile: ${phone || 'Not provided'}
+• Interested In: ${service}
+• Message: ${message}`;
 
     const formattedLink = `https://wa.me/917387234785?text=${encodeURIComponent(waText)}`;
-    window.open(formattedLink, '_blank');
+    window.open(formattedLink, '_blank', 'noopener,noreferrer');
   };
 
   return (
@@ -176,6 +182,7 @@ I'm reaching out from your website contact page:
                     id="name"
                     type="text"
                     required
+                    maxLength={100}
                     placeholder="Enter your name"
                     value={formData.name}
                     onChange={handleInputChange}
@@ -192,6 +199,7 @@ I'm reaching out from your website contact page:
                     id="email"
                     type="email"
                     required
+                    maxLength={150}
                     placeholder="Enter your email"
                     value={formData.email}
                     onChange={handleInputChange}
@@ -208,6 +216,7 @@ I'm reaching out from your website contact page:
                     <input
                       id="phone"
                       type="tel"
+                      maxLength={30}
                       placeholder="+91 98765 43210"
                       value={formData.phone}
                       onChange={handleInputChange}
@@ -243,6 +252,7 @@ I'm reaching out from your website contact page:
                     id="message"
                     rows={4}
                     required
+                    maxLength={1500}
                     placeholder="Tell us about your project, timeline, or requirements..."
                     value={formData.message}
                     onChange={handleInputChange}

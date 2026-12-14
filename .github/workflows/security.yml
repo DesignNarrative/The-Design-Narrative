@@ -1,0 +1,49 @@
+name: Security & Build Gate
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  schedule:
+    - cron: '0 4 * * 1' # Weekly Monday 04:00 UTC supply-chain check
+
+permissions:
+  contents: read
+
+jobs:
+  security-and-build:
+    name: Secret Check, Dependency Audit, TypeCheck & Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Guard against tracked secrets or runtime auth files
+        run: |
+          TRACKED_SECRETS=$(git ls-files | grep -E '(^\.env($|\.(?!example$))|^data/.*\.json$|\.pem$|\.key$)' || true)
+          if [ -n "$TRACKED_SECRETS" ]; then
+            echo "::error::Sensitive or runtime files must never be committed to Git:"
+            echo "$TRACKED_SECRETS"
+            exit 1
+          fi
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies cleanly from lockfile
+        run: npm ci
+
+      - name: Run npm dependency vulnerability audit (High/Critical gate)
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Run TypeScript static analysis
+        run: npx tsc --noEmit
+
+      - name: Verify production Next.js build
+        run: npm run build

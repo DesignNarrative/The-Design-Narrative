@@ -1,6 +1,6 @@
 import { findPage } from '@/lib/seo/pages';
 import { fetchPageContent } from '@/lib/seo/extract';
-import { fail, guard, json } from '@/lib/seo/api';
+import { fail, guard, json, PRIMARY_INTERNAL_ORIGIN } from '@/lib/seo/api';
 
 type Ctx = { params: Promise<{ key: string }> };
 
@@ -12,10 +12,10 @@ export async function GET(req: Request, { params }: Ctx) {
   const entry = findPage(key);
   if (!entry) return fail('Unknown page.', 404);
   try {
-    // Path comes only from the fixed registry, never from user input (no SSRF).
-    const content = await fetchPageContent(new URL(req.url).origin, entry.path);
+    // Both origin and path come strictly from trusted server constants/registry (no SSRF).
+    const content = await fetchPageContent(PRIMARY_INTERNAL_ORIGIN(req), entry.path);
     return json({ content });
-  } catch (e) {
-    return fail(`Could not read the page: ${e instanceof Error ? e.message : 'unknown error'}`, 502);
+  } catch {
+    return fail('Could not read the target page.', 502);
   }
 }

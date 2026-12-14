@@ -2,25 +2,50 @@ import { NextResponse } from 'next/server';
 import {
   changePassword,
   checkPassword,
+  clientIp,
   createSessionToken,
-  SESSION_COOKIE,
-  sessionCookieOptions,
+  rateLimitCheck,
+  rateLimitFail,
+  rateLimitReset,
+  sessionCookieForRequest,
 } from '@/lib/seo/auth';
-import { fail, guard, readBody } from '@/lib/seo/api';
+import { fail, guard, readBody, safeServerError } from '@/lib/seo/api';
 
 export async function POST(req: Request) {
   const blocked = await guard(req);
   if (blocked) return blocked;
-  const body = await readBody<{ current?: string; next?: string }>(req, 10_000);
+
+  const ip = clientIp(req);
+  const limit = rateLimitCheck(ip, 'password');
+  if (!limit.ok) {
+    return fail('Too many attempts. Please wait before trying again.', 429, {
+      'Retry-After': String(limit.retryAfterSec),
+    });
+  }
+
+  const body = await readBody<{ current?: string; next?: string }>(req, 4_096);
   const current = typeof body?.current === 'string' ? body.current : '';
   const next = typeof body?.next === 'string' ? body.next : '';
-  if (!(await checkPassword(current))) return fail('Current password is incorrect.', 401);
+  if (!current || !(await checkPassword(current))) {
+    rateLimitFail(ip, 'password');
+    await new Promise((r) => setTimeout(r, 400));
+    return fail('Current password is incorrect.', 401);
+  }
   try {
     await changePassword(next);
   } catch (e) {
-    return fail(e instanceof Error ? e.message : 'Could not change password.', 400);
+    if (e instanceof Error && !('code' in e)) {
+      return fail(e.message, 400);
+    }
+    return safeServerError(e, 'Could not change password.');
   }
-  const res = NextResponse.json({ ok: true }, { headers: { 'Cache-Control': 'no-store' } });
-  res.cookies.set(SESSION_COOKIE, await createSessionToken(), sessionCookieOptions());
+
+  rateLimitReset(ip, 'password');
+  const cookie = sessionCookieForRequest(req);
+  const res = NextResponse.json(
+    { ok: true },
+    { headers: { 'Cache-Control': 'no-store, no-cache, must-revalidate' } }
+  );
+  res.cookies.set(cookie.name, await createSessionToken(), cookie.options);
   return res;
 }
