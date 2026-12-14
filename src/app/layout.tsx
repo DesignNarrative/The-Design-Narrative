@@ -23,25 +23,38 @@ const playfair = Playfair_Display({
   subsets: ['latin'],
 });
 
-export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://thedesignnarrative.in'),
-  title: 'The Design Narrative (TDN) | Digital Marketing & Branding Agency Pune',
-  description: 'End-to-End Branding, UI/UX Design, Social Media Marketing, and SEO built for scalable growth. The main character energy your brand needs.',
-  keywords: ['branding agency pune', 'uiux design agency', 'digital marketing pune', 'seo services', 'the design narrative'],
-  icons: {
-    icon: [
-      { url: '/favicon.ico', sizes: 'any' },
-      { url: '/icon.png', type: 'image/png', sizes: '512x512' },
+import { PRIMARY_DOMAIN, buildPageMetadata } from '@/lib/seo/metadata';
+
+export async function generateMetadata(): Promise<Metadata> {
+  const homeMeta = await buildPageMetadata({
+    key: 'home',
+    label: 'Home',
+    path: '/',
+    title: 'The Design Narrative (TDN) | Digital Marketing & Branding Agency Pune',
+    description:
+      'End-to-End Branding, UI/UX Design, Social Media Marketing, and SEO built for scalable growth. The main character energy your brand needs.',
+  });
+
+  return {
+    ...homeMeta,
+    metadataBase: new URL(PRIMARY_DOMAIN),
+    keywords: [
+      'branding agency pune',
+      'uiux design agency',
+      'digital marketing pune',
+      'seo services',
+      'the design narrative',
     ],
-    shortcut: '/favicon.ico',
-    apple: [
-      { url: '/apple-icon.png', sizes: '180x180', type: 'image/png' },
-    ],
-  },
-  alternates: {
-    canonical: '/',
-  },
-};
+    icons: {
+      icon: [
+        { url: '/favicon.ico', sizes: 'any' },
+        { url: '/icon.png', type: 'image/png', sizes: '512x512' },
+      ],
+      shortcut: '/favicon.ico',
+      apple: [{ url: '/apple-icon.png', sizes: '180x180', type: 'image/png' }],
+    },
+  };
+}
 
 export default function RootLayout({
   children,

@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 // The admin area must never appear in Google.
 export const metadata: Metadata = {
   title: 'SEO Admin',
+  alternates: {},
   robots: { index: false, follow: false, nocache: true, googleBot: { index: false, follow: false } },
 };
 

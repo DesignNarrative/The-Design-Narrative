@@ -1,8 +1,9 @@
+import { PRIMARY_DOMAIN } from '@/lib/seo/metadata';
 import { readDb } from '@/lib/seo/store';
 
 export async function GET() {
   const db = await readDb();
-  const domain = (db.settings.domain || process.env.NEXT_PUBLIC_SITE_URL || 'https://thedesignnarrative.in').replace(/\/+$/, '');
+  const domain = PRIMARY_DOMAIN;
   const content = db.settings.technical.customLlmsTxt || `# The Design Narrative (TDN) - LLMs.txt
 Site: ${domain}
 `;

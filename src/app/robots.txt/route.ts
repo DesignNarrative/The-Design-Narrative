@@ -1,11 +1,15 @@
+import { PRIMARY_DOMAIN } from '@/lib/seo/metadata';
 import { readDb } from '@/lib/seo/store';
 
 export async function GET() {
   const db = await readDb();
-  const domain = (db.settings.domain || process.env.NEXT_PUBLIC_SITE_URL || 'https://thedesignnarrative.in').replace(/\/+$/, '');
+  const domain = PRIMARY_DOMAIN;
 
   if (db.settings.technical.customRobotsTxt?.trim()) {
-    return new Response(db.settings.technical.customRobotsTxt.trim(), {
+    const normalizedCustom = db.settings.technical.customRobotsTxt
+      .trim()
+      .replace(/https?:\/\/(www\.thedesignnarrative\.in|the-design-narrative\.vercel\.app)/gi, PRIMARY_DOMAIN);
+    return new Response(normalizedCustom, {
       headers: {
         'Content-Type': 'text/plain; charset=utf-8',
         'Cache-Control': 'public, max-age=3600',
